@@ -139,7 +139,9 @@ example, `python -X utf8 checks/channels_check.py`.
 
 `Core/` the phase-space layer, which needs Mathlib only (lattice phase space, symbols, lifted
 forms, Fourier series, the Riemann–Lebesgue lemma); `Net/` quantum cellular automata on a net of
-local algebras and their locality; `Bosonic/` the Gaussian instance; `verify/` the core.
+local algebras and their locality; `Bosonic/` the Gaussian instance; `Qudit/` qudit automata:
+unitary automorphisms of rings of qudits, their brickwork and matrix-product form, and automata of
+the chain with their wrapping onto rings; `verify/` the core.
 
 <details>
 <summary>Lean files and their imports</summary>
@@ -153,6 +155,8 @@ local algebras and their locality; `Bosonic/` the Gaussian instance; `verify/` t
   - `Core.Symbol` imports `Core.Lattice`
 - `Net/`
   - `Net.Automaton` imports files of LocalAlgebrasLean and LinearAQFT only
+  - `Net.Block` imports `Net.LocalityPreservingAut` and files of LocalAlgebrasLean
+  - `Net.LocalityPreservingAut` imports `Net.Automaton` and files of LocalAlgebrasLean
 - `Bosonic/`
   - `Bosonic.Automaton` imports `Bosonic.PhaseSpace`
   - `Bosonic.CellForm` imports `Bosonic.Covariance`, `Core.FourierSeries`
@@ -171,6 +175,13 @@ local algebras and their locality; `Bosonic/` the Gaussian instance; `verify/` t
   - `Bosonic.Stationary` imports `Bosonic.ExampleSystem`
   - `Bosonic.Translation` imports `Bosonic.NearestNeighbour`
   - `Bosonic.WeylAutomorphism` imports `Bosonic.Automaton` and files of BosonicLean
+- `Qudit/`
+  - `Qudit.Brickwork` imports `Qudit.MPO` and files of LocalAlgebrasLean
+  - `Qudit.ChainAutomaton` imports `Qudit.Wrapping`, `Qudit.Inverse` and files of LocalAlgebrasLean
+  - `Qudit.Inverse` imports `Net.LocalityPreservingAut` and files of LocalAlgebrasLean
+  - `Qudit.MPO` imports `Qudit.Unitary` and files of LocalAlgebrasLean
+  - `Qudit.Unitary` imports `Net.Automaton`, `Qudit.Inverse` and files of LocalAlgebrasLean
+  - `Qudit.Wrapping` imports `Qudit.Brickwork`, `Qudit.Unitary` and files of LocalAlgebrasLean
 <!-- depgraph:end -->
 
 </details>
@@ -178,9 +189,14 @@ local algebras and their locality; `Bosonic/` the Gaussian instance; `verify/` t
 ## Status
 
 The library is under development, and this repository is updated as the work progresses; see
-`CONTRIBUTING.md` for problem reports and suggestions. Planned next are quantum cellular automata
-of qudits and matrix product unitaries, on the quasi-local algebra of LocalAlgebrasLean, and the
-Clifford and fermionic Gaussian instances on the same phase-space layer. Candidates for later
+`CONTRIBUTING.md` for problem reports and suggestions. The library now also contains a qudit layer
+(`QCALean.Net`, `QCALean.Qudit`): locality-preserving automorphisms of a net and the locality of
+their inverses, blocking, unitary automorphisms of rings of qudits and their brickwork and
+matrix-product form, and automata of the chain on the quasi-local algebra of LocalAlgebrasLean with
+their wrapping onto rings. Its lecture notes, and its entries among the sealed statements, will
+follow after review. The correspondence with matrix product unitaries and the GNVW index is proved
+in a separate library that is not yet public. Planned next are the Clifford and fermionic Gaussian
+instances on the same phase-space layer. Candidates for later
 theorems: a Gaussian state for every form satisfying `γ + iσ ≥ 0`, and complete positivity of every
 map whose data satisfy the channel condition (B. Demoen, P. Vanheuverzwijn and A. Verbeure,
 Lett. Math. Phys. 2 (1977) 161–166), both in

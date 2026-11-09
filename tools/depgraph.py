@@ -5,7 +5,7 @@ Usage: python tools/depgraph.py
 Each Lean file's line lists the QCALean files it imports directly, followed by the libraries
 QCALean builds on (LocalAlgebrasLean, LinearAQFT, BosonicLean) from which it imports directly;
 Mathlib is named only for a file that imports nothing else. Folders in the
-order of the library's construction: Core -> Net -> Bosonic. Adapted from LocalAlgebrasLean's
+order of the library's construction: Core -> Net -> Bosonic, then Qudit. Adapted from LocalAlgebrasLean's
 tool of the same name.
 """
 import os
@@ -13,7 +13,7 @@ import re
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SRC = os.path.join(ROOT, 'QCALean')
-FOLDERS = ['Core', 'Net', 'Bosonic']
+FOLDERS = ['Core', 'Net', 'Bosonic', 'Qudit']
 OUTSIDE = ['Mathlib', 'LocalAlgebrasLean', 'LinearAQFT', 'BosonicLean']
 
 

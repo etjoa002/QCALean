@@ -12,6 +12,14 @@ import QCALean.Bosonic.NearestNeighbour
 import QCALean.Bosonic.Fourier
 import QCALean.Bosonic.Translation
 import QCALean.Net.Automaton
+import QCALean.Net.LocalityPreservingAut
+import QCALean.Net.Block
+import QCALean.Qudit.Inverse
+import QCALean.Qudit.Unitary
+import QCALean.Qudit.MPO
+import QCALean.Qudit.Brickwork
+import QCALean.Qudit.Wrapping
+import QCALean.Qudit.ChainAutomaton
 import QCALean.Bosonic.PhaseSpace
 import QCALean.Bosonic.Automaton
 import QCALean.Bosonic.Examples

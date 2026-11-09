@@ -85,7 +85,7 @@ Lean files of the example system the rotation angle is `alpha`, the thesis's let
 - One definition per concept: QCALean imports what LocalAlgebrasLean, LinearAQFT and BosonicLean
   define, and defines only what none of them has. A declaration lives in the most general library
   that can state it; general bosonic results belong to BosonicLean.
-- Namespaces `QCALean.Core`, `QCALean.Net` and `QCALean.Bosonic`, matching the folders. QCALean
+- Namespaces `QCALean.Core`, `QCALean.Net`, `QCALean.Bosonic` and `QCALean.Qudit`, matching the folders. QCALean
   defines no names in the namespace `Gaussian`, and six lattice-specific results carry
   BosonicLean's namespace `BosonicLean.Weyl` so that dot notation works on its objects:
   `GaussianState.evolve`, `GaussianState.evolve_cov`, `GaussianState.evolve_disp`,
