@@ -151,10 +151,11 @@ theorem continuous_exampleSymbol : Continuous (exampleSymbol φ lam) :=
 /-- Milestone Q4a, Proposition 19(a): `ε̂` is continuous. (notes: `prop:es-eps`) -/
 theorem continuous_epsHat (hr : ExampleRegime φ lam) : Continuous (epsHat φ lam) := by
   have hα := continuous_alpha φ lam
-  refine Continuous.smul (continuous_const.div (Real.continuous_sin.comp hα)
-    fun k => (sin_alpha_pos hr k).ne') (continuous_const.matrix_mul ?_)
-  exact ((Real.continuous_cos.comp hα).smul continuous_const).sub
-    (continuous_exampleSymbol φ lam)
+  have h : Continuous fun k =>
+      Real.cos (alpha φ lam k) • (1 : Matrix Cell Cell ℝ) - exampleSymbol φ lam k :=
+    ((Real.continuous_cos.comp hα).smul continuous_const).sub (continuous_exampleSymbol φ lam)
+  exact Continuous.smul (continuous_const.div (Real.continuous_sin.comp hα)
+    fun k => (sin_alpha_pos hr k).ne') (Continuous.matrix_mul continuous_const h)
 
 /-- Milestone Q4a, Proposition 19(c): `det ε̂(k) = 1`. (notes: `prop:es-eps`) -/
 theorem det2_epsHat (hr : ExampleRegime φ lam) (k : ℝ) : det2 (epsHat φ lam k) = 1 := by

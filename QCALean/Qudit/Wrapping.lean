@@ -555,6 +555,260 @@ private theorem commute_placeHom_of_disjoint [Nonempty α] (hN : 2 * r + 1 ≤ N
     (mem_localAlgebra.mp (placeEmbed_mem_image (injective_add_window hN 0) hu))
     (mem_localAlgebra.mp (placeEmbed_mem_image (injective_add_window hN _) hv))
 
+/-- Lemma 3 on `ℤ` for the arc `P` of `commute_windowEmbed_twoArcs`: the coefficients of `a` on `P`
+commute with those of `b` on `P`, carried to the ring through the placements of `P`. -/
+private theorem commute_regionCoeff_arcP [Nonempty α] (hN : 2 * r + 1 ≤ N) {e : ℤ}
+    (he0 : 0 < e) (he : e ≤ 2 * r)
+    {a b : Matrix (window r → α) (window r → α) ℂ}
+    (f₀ f₁ : window r → Set.Icc (-(r : ℤ)) (e + r)) (hf₀ : ∀ w, (f₀ w : ℤ) = w)
+    (hf₁ : ∀ w, (f₁ w : ℤ) = e + w) (hP : Commute (placeEmbed f₀ a) (placeEmbed f₁ b)) :
+    ∀ (ξ η : (windowPart r (-(r : ℤ)) (e + r - N) ∪
+      windowPart r (e + r - N + 1) (e - r - 1) : Set (window r)) → α)
+    (ζ θ : (windowPart r (r - e + 1) (N - r - e - 1) ∪
+      windowPart r (N - r - e) r : Set (window r)) → α),
+    Commute (placeEmbed (fun w : window r => (0 : ZMod N) + ((w : ℤ) : ZMod N))
+        (regionCoeff (windowPart r (-(r : ℤ)) (e + r - N) ∪
+          windowPart r (e + r - N + 1) (e - r - 1)) a ξ η))
+      (placeEmbed (fun w : window r => ((e : ℤ) : ZMod N) + ((w : ℤ) : ZMod N))
+        (regionCoeff (windowPart r (r - e + 1) (N - r - e - 1) ∪
+          windowPart r (N - r - e) r) b ζ θ)) := by
+  intro ξ η ζ θ
+  have hwin : ∀ w : window r, -(r : ℤ) ≤ w ∧ (w : ℤ) ≤ r := fun w => w.2
+  have hf₀i : Function.Injective f₀ := fun w w' h => Subtype.ext (by
+    have := congrArg Subtype.val h
+    rwa [hf₀, hf₀] at this)
+  have hf₁i : Function.Injective f₁ := fun w w' h => Subtype.ext (by
+    have := congrArg Subtype.val h
+    rw [hf₁, hf₁] at this
+    omega)
+  have hc₀ := injective_add_window (N := N) hN 0
+  have hce := injective_add_window (N := N) hN ((e : ℤ) : ZMod N)
+  have hall : ∀ (Z : Set (window r)) (m : QuditAlgebra (fun _ : window r => α)),
+      (∀ w : window r, w ∈ Z) → m ∈ quditNet (fun _ : window r => α) Z :=
+    fun Z m hZ => mem_quditNet_of_forall_mem hZ m
+  let τ : windowPart r (-(r : ℤ)) (r - e) → windowPart r (e - r) r := fun w =>
+    ⟨⟨e + ((w : window r) : ℤ), by
+        obtain ⟨h1, h2⟩ := hwin w.1
+        obtain ⟨h3, h4⟩ := w.2
+        constructor <;> omega⟩, by
+      obtain ⟨h1, h2⟩ := hwin w.1
+      obtain ⟨h3, h4⟩ := w.2
+      change e - r ≤ e + ((w : window r) : ℤ) ∧ e + ((w : window r) : ℤ) ≤ r
+      constructor <;> omega⟩
+  have hXP : Disjoint (f₀ '' (windowPart r (-(r : ℤ)) (e + r - N) ∪
+      windowPart r (e + r - N + 1) (e - r - 1))) (f₀ '' windowPart r (e - r) r) :=
+    disjoint_image_window f₀ f₀ hf₀ hf₀ fun w hw w' hw' => by
+      simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq] at hw hw' ⊢; omega
+  have hXY : Disjoint (f₀ '' (windowPart r (-(r : ℤ)) (e + r - N) ∪
+      windowPart r (e + r - N + 1) (e - r - 1)))
+      (f₁ '' (windowPart r (r - e + 1) (N - r - e - 1) ∪ windowPart r (N - r - e) r)) :=
+    disjoint_image_window f₀ f₁ hf₀ hf₁ fun w hw w' hw' => by
+      simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq] at hw hw' ⊢; omega
+  have hPY : Disjoint (f₀ '' windowPart r (e - r) r)
+      (f₁ '' (windowPart r (r - e + 1) (N - r - e - 1) ∪ windowPart r (N - r - e) r)) :=
+    disjoint_image_window f₀ f₁ hf₀ hf₁ fun w hw w' hw' => by
+      simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq] at hw hw' ⊢; omega
+  have ha₁ : placeEmbed f₀ a ∈ quditNet (fun _ : Set.Icc (-(r : ℤ)) (e + r) => α)
+      (f₀ '' (windowPart r (-(r : ℤ)) (e + r - N) ∪
+        windowPart r (e + r - N + 1) (e - r - 1)) ∪ f₀ '' windowPart r (e - r) r) := by
+    refine (quditNet _).toOrderHom.monotone ?_ (placeEmbed_mem f₀ a)
+    rintro _ ⟨w, rfl⟩
+    obtain ⟨h1, h2⟩ := hwin w
+    by_cases hw : (w : ℤ) ≤ e - r - 1
+    · exact Or.inl ⟨w, by simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq]; omega, rfl⟩
+    · exact Or.inr ⟨w, by simp only [windowPart, Set.mem_ofPred_eq]; omega, rfl⟩
+  have hb₁ : placeEmbed f₁ b ∈ quditNet (fun _ : Set.Icc (-(r : ℤ)) (e + r) => α)
+      (f₀ '' windowPart r (e - r) r ∪
+        f₁ '' (windowPart r (r - e + 1) (N - r - e - 1) ∪ windowPart r (N - r - e) r)) := by
+    refine (quditNet _).toOrderHom.monotone ?_ (placeEmbed_mem f₁ b)
+    rintro _ ⟨w, rfl⟩
+    obtain ⟨h1, h2⟩ := hwin w
+    by_cases hw : (w : ℤ) ≤ r - e
+    · refine Or.inl ⟨⟨e + (w : ℤ), by constructor <;> omega⟩, ?_, ?_⟩
+      · change e - r ≤ e + (w : ℤ) ∧ e + (w : ℤ) ≤ r
+        constructor <;> omega
+      · exact Subtype.ext (by rw [hf₀, hf₁])
+    · exact Or.inr ⟨w, by simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq]; omega, rfl⟩
+  refine commute_placeEmbed_transfer hf₀i hf₁i hc₀ hce τ
+    (fun w => Subtype.ext (by rw [hf₁, hf₀])) (fun w => ?_)
+    (regionCoeff_mem (Set.disjoint_left.mpr fun w h1 h2 => by
+        simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq] at h1 h2; omega)
+      (hall _ a fun w => by
+        obtain ⟨h1, h2⟩ := hwin w
+        simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq]; omega) ξ η)
+    (regionCoeff_mem (Set.disjoint_left.mpr fun w h1 h2 => by
+        simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq] at h1 h2; omega)
+      (hall _ b fun w => by
+        obtain ⟨h1, h2⟩ := hwin w
+        simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq]; omega) ζ θ) ?_
+  · change ((e : ℤ) : ZMod N) + ((((w : window r)) : ℤ) : ZMod N) =
+      0 + (((e + ((w : window r) : ℤ) : ℤ)) : ZMod N)
+    push_cast
+    ring
+  · rw [placeEmbed_regionCoeff hf₀i, placeEmbed_regionCoeff hf₁i]
+    exact commute_regionCoeff hXP hXY hPY ha₁ hb₁ hP _ _ _ _
+
+/-- Lemma 3 on `ℤ` for the arc `Q` of `commute_windowEmbed_twoArcs`: the coefficients of `a` on `Q`
+commute with those of `b` placed at `e - N` on `Q`, carried to the ring through the placements
+of `Q`. -/
+private theorem commute_regionCoeff_arcQ [Nonempty α] (hN : 2 * r + 1 ≤ N) {e : ℤ}
+    (he : e ≤ 2 * r) (heN : (N : ℤ) ≤ e + 2 * r)
+    {a b : Matrix (window r → α) (window r → α) ℂ}
+    (g₀ g₁ : window r → Set.Icc (e - N - r) (r : ℤ)) (hg₀ : ∀ w, (g₀ w : ℤ) = w)
+    (hg₁ : ∀ w, (g₁ w : ℤ) = e - N + w) (hQ : Commute (placeEmbed g₀ a) (placeEmbed g₁ b)) :
+    ∀ (ξ η : (windowPart r (e + r - N + 1) (e - r - 1) ∪
+      windowPart r (e - r) r : Set (window r)) → α)
+    (ζ θ : (windowPart r (-(r : ℤ)) (r - e) ∪
+      windowPart r (r - e + 1) (N - r - e - 1) : Set (window r)) → α),
+    Commute (placeEmbed (fun w : window r => (0 : ZMod N) + ((w : ℤ) : ZMod N))
+        (regionCoeff (windowPart r (e + r - N + 1) (e - r - 1) ∪
+          windowPart r (e - r) r) a ξ η))
+      (placeEmbed (fun w : window r => ((e : ℤ) : ZMod N) + ((w : ℤ) : ZMod N))
+        (regionCoeff (windowPart r (-(r : ℤ)) (r - e) ∪
+          windowPart r (r - e + 1) (N - r - e - 1)) b ζ θ)) := by
+  intro ξ η ζ θ
+  have hwin : ∀ w : window r, -(r : ℤ) ≤ w ∧ (w : ℤ) ≤ r := fun w => w.2
+  have hg₀i : Function.Injective g₀ := fun w w' h => Subtype.ext (by
+    have := congrArg Subtype.val h
+    rwa [hg₀, hg₀] at this)
+  have hg₁i : Function.Injective g₁ := fun w w' h => Subtype.ext (by
+    have := congrArg Subtype.val h
+    rw [hg₁, hg₁] at this
+    omega)
+  have hc₀ := injective_add_window (N := N) hN 0
+  have hce := injective_add_window (N := N) hN ((e : ℤ) : ZMod N)
+  have hall : ∀ (Z : Set (window r)) (m : QuditAlgebra (fun _ : window r => α)),
+      (∀ w : window r, w ∈ Z) → m ∈ quditNet (fun _ : window r => α) Z :=
+    fun Z m hZ => mem_quditNet_of_forall_mem hZ m
+  let τ : windowPart r (N - r - e) r → windowPart r (-(r : ℤ)) (e + r - N) := fun w =>
+    ⟨⟨e - N + ((w : window r) : ℤ), by
+        obtain ⟨h1, h2⟩ := hwin w.1
+        obtain ⟨h3, h4⟩ := w.2
+        constructor <;> omega⟩, by
+      obtain ⟨h1, h2⟩ := hwin w.1
+      obtain ⟨h3, h4⟩ := w.2
+      change -(r : ℤ) ≤ e - N + ((w : window r) : ℤ) ∧ e - N + ((w : window r) : ℤ) ≤ e + r - N
+      constructor <;> omega⟩
+  have hXP : Disjoint (g₀ '' (windowPart r (e + r - N + 1) (e - r - 1) ∪
+      windowPart r (e - r) r)) (g₀ '' windowPart r (-(r : ℤ)) (e + r - N)) :=
+    disjoint_image_window g₀ g₀ hg₀ hg₀ fun w hw w' hw' => by
+      simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq] at hw hw' ⊢; omega
+  have hXY : Disjoint (g₀ '' (windowPart r (e + r - N + 1) (e - r - 1) ∪
+      windowPart r (e - r) r))
+      (g₁ '' (windowPart r (-(r : ℤ)) (r - e) ∪ windowPart r (r - e + 1) (N - r - e - 1))) :=
+    disjoint_image_window g₀ g₁ hg₀ hg₁ fun w hw w' hw' => by
+      simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq] at hw hw' ⊢; omega
+  have hPY : Disjoint (g₀ '' windowPart r (-(r : ℤ)) (e + r - N))
+      (g₁ '' (windowPart r (-(r : ℤ)) (r - e) ∪ windowPart r (r - e + 1) (N - r - e - 1))) :=
+    disjoint_image_window g₀ g₁ hg₀ hg₁ fun w hw w' hw' => by
+      obtain ⟨h1, h2⟩ := hwin w
+      simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq] at hw hw' ⊢; omega
+  have ha₂ : placeEmbed g₀ a ∈ quditNet (fun _ : Set.Icc (e - N - r) (r : ℤ) => α)
+      (g₀ '' (windowPart r (e + r - N + 1) (e - r - 1) ∪ windowPart r (e - r) r) ∪
+        g₀ '' windowPart r (-(r : ℤ)) (e + r - N)) := by
+    refine (quditNet _).toOrderHom.monotone ?_ (placeEmbed_mem g₀ a)
+    rintro _ ⟨w, rfl⟩
+    obtain ⟨h1, h2⟩ := hwin w
+    by_cases hw : e + r - N + 1 ≤ (w : ℤ)
+    · exact Or.inl ⟨w, by simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq]; omega, rfl⟩
+    · exact Or.inr ⟨w, by simp only [windowPart, Set.mem_ofPred_eq]; omega, rfl⟩
+  have hb₂ : placeEmbed g₁ b ∈ quditNet (fun _ : Set.Icc (e - N - r) (r : ℤ) => α)
+      (g₀ '' windowPart r (-(r : ℤ)) (e + r - N) ∪
+        g₁ '' (windowPart r (-(r : ℤ)) (r - e) ∪
+          windowPart r (r - e + 1) (N - r - e - 1))) := by
+    refine (quditNet _).toOrderHom.monotone ?_ (placeEmbed_mem g₁ b)
+    rintro _ ⟨w, rfl⟩
+    obtain ⟨h1, h2⟩ := hwin w
+    by_cases hw : N - r - e ≤ (w : ℤ)
+    · refine Or.inl ⟨⟨e - N + (w : ℤ), by constructor <;> omega⟩, ?_, ?_⟩
+      · change -(r : ℤ) ≤ e - N + (w : ℤ) ∧ e - N + (w : ℤ) ≤ e + r - N
+        constructor <;> omega
+      · exact Subtype.ext (by rw [hg₀, hg₁])
+    · exact Or.inr ⟨w, by simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq]; omega, rfl⟩
+  refine commute_placeEmbed_transfer hg₀i hg₁i hc₀ hce τ
+    (fun w => Subtype.ext (by rw [hg₁, hg₀])) (fun w => ?_)
+    (regionCoeff_mem (Set.disjoint_left.mpr fun w h1 h2 => by
+        simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq] at h1 h2; omega)
+      (hall _ a fun w => by
+        obtain ⟨h1, h2⟩ := hwin w
+        simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq]; omega) ξ η)
+    (regionCoeff_mem (Set.disjoint_left.mpr fun w h1 h2 => by
+        simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq] at h1 h2; omega)
+      (hall _ b fun w => by
+        obtain ⟨h1, h2⟩ := hwin w
+        simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq]; omega) ζ θ) ?_
+  · change ((e : ℤ) : ZMod N) + ((((w : window r)) : ℤ) : ZMod N) =
+      0 + (((e - N + ((w : window r) : ℤ) : ℤ)) : ZMod N)
+    push_cast
+    rw [ZMod.natCast_self]
+    ring
+  · rw [placeEmbed_regionCoeff hg₀i, placeEmbed_regionCoeff hg₁i]
+    exact commute_regionCoeff hXP hXY hPY ha₂ hb₂ hQ _ _ _ _
+
+/-- `commute_of_mem_span` for star-homomorphisms: if `φ` and `ψ` have commuting values on `s` and
+`t`, then also on their spans. -/
+private theorem commute_of_mem_span_starAlgHom {M B : Type*} [Ring M] [Algebra ℂ M] [Star M]
+    [Ring B] [Algebra ℂ B] [Star B] (φ ψ : M →⋆ₐ[ℂ] B) {s t : Set M}
+    (h : ∀ u ∈ s, ∀ v ∈ t, Commute (φ u) (ψ v)) {u v : M} (hu : u ∈ Submodule.span ℂ s)
+    (hv : v ∈ Submodule.span ℂ t) : Commute (φ u) (ψ v) :=
+  commute_of_mem_span φ.toAlgHom.toLinearMap ψ.toAlgHom.toLinearMap h hu hv
+
+/-- If the coefficients of `a` along `Z` and of `b` along `Z'`, placed at the sites `0` and `e` of
+the ring, commute, then so do the elements of their spans. -/
+private theorem commute_placeHom_of_mem_coeffSpan [Nonempty α] (hN : 2 * r + 1 ≤ N) {e : ℤ}
+    {Z Z' : Set (window r)} [Fintype Z] [Fintype Z'] {a b : QuditAlgebra (fun _ : window r => α)}
+    (hC : ∀ (ξ η : Z → α) (ζ θ : Z' → α),
+      Commute (placeEmbed (fun w : window r => (0 : ZMod N) + ((w : ℤ) : ZMod N))
+          (regionCoeff Z a ξ η))
+        (placeEmbed (fun w : window r => ((e : ℤ) : ZMod N) + ((w : ℤ) : ZMod N))
+          (regionCoeff Z' b ζ θ)))
+    {u v : QuditAlgebra (fun _ : window r => α)} (hu : u ∈ coeffSpan Z a)
+    (hv : v ∈ coeffSpan Z' b) :
+    Commute (placeHom _ (injective_add_window hN 0) u)
+      (placeHom _ (injective_add_window hN ((e : ℤ) : ZMod N)) v) :=
+  commute_of_mem_span_starAlgHom _ _ (by
+    rintro _ ⟨q, rfl⟩ _ ⟨q', rfl⟩
+    rw [placeHom_apply, placeHom_apply]
+    exact hC q.1 q.2 q'.1 q'.2) hu hv
+
+/-- The last step of `commute_windowEmbed_twoArcs`: products `x p y` along `Q`, `M_a`, `P` and
+`β γ δ` along `P`, `M_b`, `Q + N`, placed at the sites `0` and `e` of the ring, commute as soon as
+the factors on the common arcs do (`hyβ` on `P`, `hxδ` on `Q`). -/
+private theorem commute_placeHom_mul_arcs [Nonempty α] (hN : 2 * r + 1 ≤ N) {e : ℤ}
+    (he0 : 0 < e) (he : e ≤ 2 * r) (heN : (N : ℤ) ≤ e + 2 * r)
+    {x p y β γ δ : QuditAlgebra (fun _ : window r => α)}
+    (hx : x ∈ quditNet (fun _ : window r => α) (windowPart r (-(r : ℤ)) (e + r - N)))
+    (hp : p ∈ quditNet (fun _ : window r => α) (windowPart r (e + r - N + 1) (e - r - 1)))
+    (hy : y ∈ quditNet (fun _ : window r => α) (windowPart r (e - r) r))
+    (hβ : β ∈ quditNet (fun _ : window r => α) (windowPart r (-(r : ℤ)) (r - e)))
+    (hγ : γ ∈ quditNet (fun _ : window r => α) (windowPart r (r - e + 1) (N - r - e - 1)))
+    (hδ : δ ∈ quditNet (fun _ : window r => α) (windowPart r (N - r - e) r))
+    (hxδ : Commute (placeHom _ (injective_add_window hN 0) x)
+      (placeHom _ (injective_add_window hN ((e : ℤ) : ZMod N)) δ))
+    (hyβ : Commute (placeHom _ (injective_add_window hN 0) y)
+      (placeHom _ (injective_add_window hN ((e : ℤ) : ZMod N)) β)) :
+    Commute (placeHom _ (injective_add_window hN 0) (x * p * y))
+      (placeHom _ (injective_add_window hN ((e : ℤ) : ZMod N)) (β * γ * δ)) := by
+  simp only [map_mul]
+  refine Commute.mul_left (Commute.mul_left ?_ ?_) ?_ <;>
+    refine Commute.mul_right (Commute.mul_right ?_ ?_) ?_
+  · exact commute_placeHom_of_disjoint hN (-(r : ℤ)) r (by omega) (fun w hw w' hw' => by
+      simp only [windowPart, Set.mem_ofPred_eq] at hw hw'; omega) hx hβ
+  · exact commute_placeHom_of_disjoint hN (-(r : ℤ)) (N - r - 1) (by omega) (fun w hw w' hw' => by
+      simp only [windowPart, Set.mem_ofPred_eq] at hw hw'; omega) hx hγ
+  · exact hxδ
+  · exact commute_placeHom_of_disjoint hN (-(r : ℤ)) r (by omega) (fun w hw w' hw' => by
+      simp only [windowPart, Set.mem_ofPred_eq] at hw hw'; omega) hp hβ
+  · exact commute_placeHom_of_disjoint hN (-(r : ℤ)) (N - r - 1) (by omega) (fun w hw w' hw' => by
+      simp only [windowPart, Set.mem_ofPred_eq] at hw hw'; omega) hp hγ
+  · exact commute_placeHom_of_disjoint hN (e + r - N + 1) (e + r) (by omega) (fun w hw w' hw' => by
+      simp only [windowPart, Set.mem_ofPred_eq] at hw hw'; omega) hp hδ
+  · exact hyβ
+  · exact commute_placeHom_of_disjoint hN (-(r : ℤ)) (N - r - 1) (by omega) (fun w hw w' hw' => by
+      simp only [windowPart, Set.mem_ofPred_eq] at hw hw'; omega) hy hγ
+  · exact commute_placeHom_of_disjoint hN (e - r) (e + r) (by omega) (fun w hw w' hw' => by
+      simp only [windowPart, Set.mem_ofPred_eq] at hw hw'; omega) hy hδ
+
 /-- U4.2, proof of Theorem 5, the case of two arcs (`2 r + 1 ≤ N ≤ e + 2 r`, `0 < e ≤ 2 r`): the
 ring windows of `0` and `e` meet in the two arcs `P = {e - r, …, r}` and `Q = {-r, …, e + r - N}`.
 The window of `0` is `Q ∪ M_a ∪ P` with `M_a = {e + r - N + 1, …, e - r - 1}`, and that of `e` is
@@ -583,20 +837,6 @@ private theorem commute_windowEmbed_twoArcs (hN : 2 * r + 1 ≤ N) {e : ℤ} (he
   · have : IsEmpty (Config (fun _ : ZMod N => α)) := isEmpty_fun.mpr ⟨⟨0⟩, hα⟩
     exact Subsingleton.elim (α := QuditAlgebra (fun _ : ZMod N => α)) _ _
   have hwin : ∀ w : window r, -(r : ℤ) ≤ w ∧ (w : ℤ) ≤ r := fun w => w.2
-  have hf₀i : Function.Injective f₀ := fun w w' h => Subtype.ext (by
-    have := congrArg Subtype.val h
-    rwa [hf₀, hf₀] at this)
-  have hf₁i : Function.Injective f₁ := fun w w' h => Subtype.ext (by
-    have := congrArg Subtype.val h
-    rw [hf₁, hf₁] at this
-    omega)
-  have hg₀i : Function.Injective g₀ := fun w w' h => Subtype.ext (by
-    have := congrArg Subtype.val h
-    rwa [hg₀, hg₀] at this)
-  have hg₁i : Function.Injective g₁ := fun w w' h => Subtype.ext (by
-    have := congrArg Subtype.val h
-    rw [hg₁, hg₁] at this
-    omega)
   have hc₀ := injective_add_window (N := N) hN 0
   have hce := injective_add_window (N := N) hN ((e : ℤ) : ZMod N)
   -- the arcs: `Q, M, P` in the window of `0`, and `P, M', Q + N` in the window of `e`
@@ -659,200 +899,16 @@ private theorem commute_windowEmbed_twoArcs (hN : 2 * r + 1 ≤ N) {e : ℤ} (he
       (hall _ b fun w => by
         obtain ⟨h1, h2⟩ := hwin w
         simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq]; omega) (hδ t)
-  -- Lemma 3 on `ℤ`, the arc `P`: the coefficients of `a` on `P` commute with those of `b` on `P`,
-  -- carried to the ring through the placements of `P`
-  have hC1 : ∀ (ξ η : (windowPart r (-(r : ℤ)) (e + r - N) ∪
-        windowPart r (e + r - N + 1) (e - r - 1) : Set (window r)) → α)
-      (ζ θ : (windowPart r (r - e + 1) (N - r - e - 1) ∪
-        windowPart r (N - r - e) r : Set (window r)) → α),
-      Commute (placeEmbed (fun w : window r => (0 : ZMod N) + ((w : ℤ) : ZMod N))
-          (regionCoeff (windowPart r (-(r : ℤ)) (e + r - N) ∪
-            windowPart r (e + r - N + 1) (e - r - 1)) a ξ η))
-        (placeEmbed (fun w : window r => ((e : ℤ) : ZMod N) + ((w : ℤ) : ZMod N))
-          (regionCoeff (windowPart r (r - e + 1) (N - r - e - 1) ∪
-            windowPart r (N - r - e) r) b ζ θ)) := by
-    intro ξ η ζ θ
-    let τ : windowPart r (-(r : ℤ)) (r - e) → windowPart r (e - r) r := fun w =>
-      ⟨⟨e + ((w : window r) : ℤ), by
-          obtain ⟨h1, h2⟩ := hwin w.1
-          obtain ⟨h3, h4⟩ := w.2
-          constructor <;> omega⟩, by
-        obtain ⟨h1, h2⟩ := hwin w.1
-        obtain ⟨h3, h4⟩ := w.2
-        change e - r ≤ e + ((w : window r) : ℤ) ∧ e + ((w : window r) : ℤ) ≤ r
-        constructor <;> omega⟩
-    have hXP : Disjoint (f₀ '' (windowPart r (-(r : ℤ)) (e + r - N) ∪
-        windowPart r (e + r - N + 1) (e - r - 1))) (f₀ '' windowPart r (e - r) r) :=
-      disjoint_image_window f₀ f₀ hf₀ hf₀ fun w hw w' hw' => by
-        simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq] at hw hw' ⊢; omega
-    have hXY : Disjoint (f₀ '' (windowPart r (-(r : ℤ)) (e + r - N) ∪
-        windowPart r (e + r - N + 1) (e - r - 1)))
-        (f₁ '' (windowPart r (r - e + 1) (N - r - e - 1) ∪ windowPart r (N - r - e) r)) :=
-      disjoint_image_window f₀ f₁ hf₀ hf₁ fun w hw w' hw' => by
-        simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq] at hw hw' ⊢; omega
-    have hPY : Disjoint (f₀ '' windowPart r (e - r) r)
-        (f₁ '' (windowPart r (r - e + 1) (N - r - e - 1) ∪ windowPart r (N - r - e) r)) :=
-      disjoint_image_window f₀ f₁ hf₀ hf₁ fun w hw w' hw' => by
-        simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq] at hw hw' ⊢; omega
-    have ha₁ : placeEmbed f₀ a ∈ quditNet (fun _ : Set.Icc (-(r : ℤ)) (e + r) => α)
-        (f₀ '' (windowPart r (-(r : ℤ)) (e + r - N) ∪
-          windowPart r (e + r - N + 1) (e - r - 1)) ∪ f₀ '' windowPart r (e - r) r) := by
-      refine (quditNet _).toOrderHom.monotone ?_ (placeEmbed_mem f₀ a)
-      rintro _ ⟨w, rfl⟩
-      obtain ⟨h1, h2⟩ := hwin w
-      by_cases hw : (w : ℤ) ≤ e - r - 1
-      · exact Or.inl ⟨w, by simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq]; omega, rfl⟩
-      · exact Or.inr ⟨w, by simp only [windowPart, Set.mem_ofPred_eq]; omega, rfl⟩
-    have hb₁ : placeEmbed f₁ b ∈ quditNet (fun _ : Set.Icc (-(r : ℤ)) (e + r) => α)
-        (f₀ '' windowPart r (e - r) r ∪
-          f₁ '' (windowPart r (r - e + 1) (N - r - e - 1) ∪ windowPart r (N - r - e) r)) := by
-      refine (quditNet _).toOrderHom.monotone ?_ (placeEmbed_mem f₁ b)
-      rintro _ ⟨w, rfl⟩
-      obtain ⟨h1, h2⟩ := hwin w
-      by_cases hw : (w : ℤ) ≤ r - e
-      · refine Or.inl ⟨⟨e + (w : ℤ), by constructor <;> omega⟩, ?_, ?_⟩
-        · change e - r ≤ e + (w : ℤ) ∧ e + (w : ℤ) ≤ r
-          constructor <;> omega
-        · exact Subtype.ext (by rw [hf₀, hf₁])
-      · exact Or.inr ⟨w, by simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq]; omega, rfl⟩
-    refine commute_placeEmbed_transfer hf₀i hf₁i hc₀ hce τ
-      (fun w => Subtype.ext (by rw [hf₁, hf₀])) (fun w => ?_)
-      (regionCoeff_mem (Set.disjoint_left.mpr fun w h1 h2 => by
-          simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq] at h1 h2; omega)
-        (hall _ a fun w => by
-          obtain ⟨h1, h2⟩ := hwin w
-          simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq]; omega) ξ η)
-      (regionCoeff_mem (Set.disjoint_left.mpr fun w h1 h2 => by
-          simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq] at h1 h2; omega)
-        (hall _ b fun w => by
-          obtain ⟨h1, h2⟩ := hwin w
-          simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq]; omega) ζ θ) ?_
-    · change ((e : ℤ) : ZMod N) + ((((w : window r)) : ℤ) : ZMod N) =
-        0 + (((e + ((w : window r) : ℤ) : ℤ)) : ZMod N)
-      push_cast
-      ring
-    · rw [placeEmbed_regionCoeff hf₀i, placeEmbed_regionCoeff hf₁i]
-      exact commute_regionCoeff hXP hXY hPY ha₁ hb₁ hP _ _ _ _
-  -- Lemma 3 on `ℤ`, the arc `Q`: the coefficients of `a` on `Q` commute with those of `b` placed
-  -- at `e - N` on `Q`, carried to the ring through the placements of `Q`
-  have hC2 : ∀ (ξ η : (windowPart r (e + r - N + 1) (e - r - 1) ∪
-        windowPart r (e - r) r : Set (window r)) → α)
-      (ζ θ : (windowPart r (-(r : ℤ)) (r - e) ∪
-        windowPart r (r - e + 1) (N - r - e - 1) : Set (window r)) → α),
-      Commute (placeEmbed (fun w : window r => (0 : ZMod N) + ((w : ℤ) : ZMod N))
-          (regionCoeff (windowPart r (e + r - N + 1) (e - r - 1) ∪
-            windowPart r (e - r) r) a ξ η))
-        (placeEmbed (fun w : window r => ((e : ℤ) : ZMod N) + ((w : ℤ) : ZMod N))
-          (regionCoeff (windowPart r (-(r : ℤ)) (r - e) ∪
-            windowPart r (r - e + 1) (N - r - e - 1)) b ζ θ)) := by
-    intro ξ η ζ θ
-    let τ : windowPart r (N - r - e) r → windowPart r (-(r : ℤ)) (e + r - N) := fun w =>
-      ⟨⟨e - N + ((w : window r) : ℤ), by
-          obtain ⟨h1, h2⟩ := hwin w.1
-          obtain ⟨h3, h4⟩ := w.2
-          constructor <;> omega⟩, by
-        obtain ⟨h1, h2⟩ := hwin w.1
-        obtain ⟨h3, h4⟩ := w.2
-        change -(r : ℤ) ≤ e - N + ((w : window r) : ℤ) ∧ e - N + ((w : window r) : ℤ) ≤ e + r - N
-        constructor <;> omega⟩
-    have hXP : Disjoint (g₀ '' (windowPart r (e + r - N + 1) (e - r - 1) ∪
-        windowPart r (e - r) r)) (g₀ '' windowPart r (-(r : ℤ)) (e + r - N)) :=
-      disjoint_image_window g₀ g₀ hg₀ hg₀ fun w hw w' hw' => by
-        simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq] at hw hw' ⊢; omega
-    have hXY : Disjoint (g₀ '' (windowPart r (e + r - N + 1) (e - r - 1) ∪
-        windowPart r (e - r) r))
-        (g₁ '' (windowPart r (-(r : ℤ)) (r - e) ∪ windowPart r (r - e + 1) (N - r - e - 1))) :=
-      disjoint_image_window g₀ g₁ hg₀ hg₁ fun w hw w' hw' => by
-        simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq] at hw hw' ⊢; omega
-    have hPY : Disjoint (g₀ '' windowPart r (-(r : ℤ)) (e + r - N))
-        (g₁ '' (windowPart r (-(r : ℤ)) (r - e) ∪ windowPart r (r - e + 1) (N - r - e - 1))) :=
-      disjoint_image_window g₀ g₁ hg₀ hg₁ fun w hw w' hw' => by
-        obtain ⟨h1, h2⟩ := hwin w
-        simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq] at hw hw' ⊢; omega
-    have ha₂ : placeEmbed g₀ a ∈ quditNet (fun _ : Set.Icc (e - N - r) (r : ℤ) => α)
-        (g₀ '' (windowPart r (e + r - N + 1) (e - r - 1) ∪ windowPart r (e - r) r) ∪
-          g₀ '' windowPart r (-(r : ℤ)) (e + r - N)) := by
-      refine (quditNet _).toOrderHom.monotone ?_ (placeEmbed_mem g₀ a)
-      rintro _ ⟨w, rfl⟩
-      obtain ⟨h1, h2⟩ := hwin w
-      by_cases hw : e + r - N + 1 ≤ (w : ℤ)
-      · exact Or.inl ⟨w, by simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq]; omega, rfl⟩
-      · exact Or.inr ⟨w, by simp only [windowPart, Set.mem_ofPred_eq]; omega, rfl⟩
-    have hb₂ : placeEmbed g₁ b ∈ quditNet (fun _ : Set.Icc (e - N - r) (r : ℤ) => α)
-        (g₀ '' windowPart r (-(r : ℤ)) (e + r - N) ∪
-          g₁ '' (windowPart r (-(r : ℤ)) (r - e) ∪
-            windowPart r (r - e + 1) (N - r - e - 1))) := by
-      refine (quditNet _).toOrderHom.monotone ?_ (placeEmbed_mem g₁ b)
-      rintro _ ⟨w, rfl⟩
-      obtain ⟨h1, h2⟩ := hwin w
-      by_cases hw : N - r - e ≤ (w : ℤ)
-      · refine Or.inl ⟨⟨e - N + (w : ℤ), by constructor <;> omega⟩, ?_, ?_⟩
-        · change -(r : ℤ) ≤ e - N + (w : ℤ) ∧ e - N + (w : ℤ) ≤ e + r - N
-          constructor <;> omega
-        · exact Subtype.ext (by rw [hg₀, hg₁])
-      · exact Or.inr ⟨w, by simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq]; omega, rfl⟩
-    refine commute_placeEmbed_transfer hg₀i hg₁i hc₀ hce τ
-      (fun w => Subtype.ext (by rw [hg₁, hg₀])) (fun w => ?_)
-      (regionCoeff_mem (Set.disjoint_left.mpr fun w h1 h2 => by
-          simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq] at h1 h2; omega)
-        (hall _ a fun w => by
-          obtain ⟨h1, h2⟩ := hwin w
-          simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq]; omega) ξ η)
-      (regionCoeff_mem (Set.disjoint_left.mpr fun w h1 h2 => by
-          simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq] at h1 h2; omega)
-        (hall _ b fun w => by
-          obtain ⟨h1, h2⟩ := hwin w
-          simp only [windowPart, Set.mem_union, Set.mem_ofPred_eq]; omega) ζ θ) ?_
-    · change ((e : ℤ) : ZMod N) + ((((w : window r)) : ℤ) : ZMod N) =
-        0 + (((e - N + ((w : window r) : ℤ) : ℤ)) : ZMod N)
-      push_cast
-      rw [ZMod.natCast_self]
-      ring
-    · rw [placeEmbed_regionCoeff hg₀i, placeEmbed_regionCoeff hg₁i]
-      exact commute_regionCoeff hXP hXY hPY ha₂ hb₂ hQ _ _ _ _
+  -- Lemma 3 on `ℤ`, for the two arcs
+  have hC1 := commute_regionCoeff_arcP hN he0 he f₀ f₁ hf₀ hf₁ hP
+  have hC2 := commute_regionCoeff_arcQ hN he heN g₀ g₁ hg₀ hg₁ hQ
   -- the product of the expansions on the ring commutes term by term
   rw [windowEmbed_eq_placeEmbed, windowEmbed_eq_placeEmbed, ← placeHom_apply _ hc₀,
     ← placeHom_apply _ hce, ha, hb, map_sum, map_sum]
-  refine Commute.sum_left _ _ _ fun l _ => Commute.sum_right _ _ _ fun t _ => ?_
-  simp only [map_mul]
-  have hy' : Commute (placeHom _ hc₀ (y l)) (placeHom _ hce (β t)) :=
-    commute_of_mem_span (placeHom _ hc₀).toAlgHom.toLinearMap
-      (placeHom _ hce).toAlgHom.toLinearMap (by
-        rintro _ ⟨q, rfl⟩ _ ⟨q', rfl⟩
-        change Commute (placeHom _ hc₀ _) (placeHom _ hce _)
-        rw [placeHom_apply, placeHom_apply]
-        exact hC1 q.1 q.2 q'.1 q'.2) (hy l) (hβ t)
-  have hx' : Commute (placeHom _ hc₀ (x l)) (placeHom _ hce (δ t)) :=
-    commute_of_mem_span (placeHom _ hc₀).toAlgHom.toLinearMap
-      (placeHom _ hce).toAlgHom.toLinearMap (by
-        rintro _ ⟨q, rfl⟩ _ ⟨q', rfl⟩
-        change Commute (placeHom _ hc₀ _) (placeHom _ hce _)
-        rw [placeHom_apply, placeHom_apply]
-        exact hC2 q.1 q.2 q'.1 q'.2) (hx l) (hδ t)
-  have hlt : ∀ (Z₁ Z₂ : Set (window r)) (lo hi : ℤ), hi - lo < N →
-      (∀ w ∈ Z₁, ∀ w' ∈ Z₂, lo ≤ (w : ℤ) ∧ (w : ℤ) < e + w' ∧ e + w' ≤ hi) →
-      ∀ {u v : QuditAlgebra (fun _ : window r => α)},
-        u ∈ quditNet (fun _ : window r => α) Z₁ → v ∈ quditNet (fun _ : window r => α) Z₂ →
-          Commute (placeHom _ hc₀ u) (placeHom _ hce v) :=
-    fun Z₁ Z₂ lo hi hlh h u v hu hv => commute_placeHom_of_disjoint hN lo hi hlh h hu hv
-  refine Commute.mul_left (Commute.mul_left ?_ ?_) ?_ <;>
-    refine Commute.mul_right (Commute.mul_right ?_ ?_) ?_
-  · exact hlt _ _ (-(r : ℤ)) r (by omega) (fun w hw w' hw' => by
-      simp only [windowPart, Set.mem_ofPred_eq] at hw hw'; omega) (hxQ l) (hβP t)
-  · exact hlt _ _ (-(r : ℤ)) (N - r - 1) (by omega) (fun w hw w' hw' => by
-      simp only [windowPart, Set.mem_ofPred_eq] at hw hw'; omega) (hxQ l) (hγ t)
-  · exact hx'
-  · exact hlt _ _ (-(r : ℤ)) r (by omega) (fun w hw w' hw' => by
-      simp only [windowPart, Set.mem_ofPred_eq] at hw hw'; omega) (hp l) (hβP t)
-  · exact hlt _ _ (-(r : ℤ)) (N - r - 1) (by omega) (fun w hw w' hw' => by
-      simp only [windowPart, Set.mem_ofPred_eq] at hw hw'; omega) (hp l) (hγ t)
-  · exact hlt _ _ (e + r - N + 1) (e + r) (by omega) (fun w hw w' hw' => by
-      simp only [windowPart, Set.mem_ofPred_eq] at hw hw'; omega) (hp l) (hδQ t)
-  · exact hy'
-  · exact hlt _ _ (-(r : ℤ)) (N - r - 1) (by omega) (fun w hw w' hw' => by
-      simp only [windowPart, Set.mem_ofPred_eq] at hw hw'; omega) (hyP l) (hγ t)
-  · exact hlt _ _ (e - r) (e + r) (by omega) (fun w hw w' hw' => by
-      simp only [windowPart, Set.mem_ofPred_eq] at hw hw'; omega) (hyP l) (hδQ t)
+  exact Commute.sum_left _ _ _ fun l _ => Commute.sum_right _ _ _ fun t _ =>
+    commute_placeHom_mul_arcs hN he0 he heN (hxQ l) (hp l) (hyP l) (hβP t) (hγ t) (hδQ t)
+      (commute_placeHom_of_mem_coeffSpan hN hC2 (hx l) (hδ t))
+      (commute_placeHom_of_mem_coeffSpan hN hC1 (hy l) (hβ t))
 
 /-- U4.2, proof of Theorem 5 (commutation): for `2 r + 1 ≤ N` the local rule placed at two
 different sites of the ring commutes. By translation the sites are `0` and `e`, `0 < e < N`; if

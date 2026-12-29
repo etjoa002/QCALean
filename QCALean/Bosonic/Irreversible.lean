@@ -132,7 +132,7 @@ theorem eq_sum_siteVec (u : PhaseVec ℤ n) :
   ext z
   simp only [AddMonoidAlgebra.coeff_sum, AddMonoidAlgebra.coeff_smul, AddMonoidAlgebra.coeff_single,
     Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.smul_apply, Finsupp.single_apply,
-    smul_eq_mul, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', ]
+    smul_eq_mul, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq]
   split_ifs with hz
   · rfl
   · by_contra hne

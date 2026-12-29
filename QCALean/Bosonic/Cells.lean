@@ -587,7 +587,7 @@ theorem gammaHat_evolve_of_symm (M : Sym ℤ n)
     (k : ℝ) :
     gammaHat (evolveCells M γc) k = (fourierSymbol k M)ᵀ * gammaHat γc k * fourierSymbol k M := by
   rw [gammaHat_evolve M h]
-  congr 2
+  refine congrArg (fun A => A * gammaHat γc k * fourierSymbol k M) ?_
   ext b a
   simp only [Matrix.transpose_apply, fourierSymbol, Matrix.map_apply, evalCircle_apply]
   have hc : ∀ m, (M a b).coeff (-m) = (M a b).coeff m := fun m => by

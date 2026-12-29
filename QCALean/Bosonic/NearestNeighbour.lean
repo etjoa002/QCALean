@@ -80,6 +80,7 @@ theorem mono_coeff (k m : ℤ) (A : Matrix ι ι ℝ) (i j : ι) :
     AddMonoidAlgebra.coe_algebraMap, Function.comp_apply, Algebra.algebraMap_self,
     RingHom.id_apply, AddMonoidAlgebra.single_mul_single, add_zero, one_mul,
     AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
+  exact if_congr eq_comm rfl rfl
 
 theorem mono_apply (k : ℤ) (A : Matrix ι ι ℝ) (i j : ι) :
     mono k A i j = AddMonoidAlgebra.single k (A i j) := by

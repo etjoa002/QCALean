@@ -43,7 +43,7 @@ theorem sigma_single (a : PhaseVec G n) (j : Gaussian.PhaseIndex n) (x : G) :
   · simp only [Pi.single_eq_same, AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
     rw [Finsupp.sum, Finset.sum_eq_single x]
     · simp
-    · intro y _ hy; simp [Ne.symm hy]
+    · intro y _ hy; simp [hy]
     · intro hx; simp [Finsupp.notMem_support_iff.1 hx]
   · intro k _ hk; simp [hk]
   · simp

@@ -2,6 +2,8 @@ name = "QCALean"
 version = "0.1.0"
 keywords = ["math", "quantum", "cellular-automata", "gaussian"]
 defaultTargets = ["QCALean"]
+# The files keep the older format, without `module` headers; Mathlib would warn at each of them.
+allowNonModules = true
 
 [leanOptions]
 pp.unicode.fun = true
@@ -12,23 +14,23 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
-rev = "v4.36.0-rc1"
+rev = "v4.37.1"
 
 # The foundation library: nets, regions and their orthogonality; at the commit LinearAQFT pins.
 [[require]]
 name = "LocalAlgebrasLean"
 git = "https://github.com/etjoa002/LocalAlgebrasLean"
-rev = "0d2e3282ff0d9a438f3d7d744ad04495f9dc0b8b"
+rev = "853ea7c110770a2915dc287276a8a86c764bfb5e"
 
 [[require]]
 name = "LinearAQFT"
 git = "https://github.com/etjoa002/LinearAQFT"
-rev = "62de82bcaee4422aff0975760b6d7165e5244bb9"
+rev = "483ae85f2e15cd473c8bb8faca8c08c1a9a6d0f9"
 
 [[require]]
 name = "BosonicLean"
 git = "https://github.com/etjoa002/BosonicLean"
-rev = "fa21a51cf5dc66d1385979a9411e7ebdcb9be242"
+rev = "23f92f9c08a0d876bf1624ae117cfc555e23d2fd"
 
 [[lean_lib]]
 name = "QCALean"

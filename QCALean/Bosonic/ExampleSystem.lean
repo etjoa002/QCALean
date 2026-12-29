@@ -351,7 +351,8 @@ theorem hasDerivAt_alpha (hr : ExampleRegime φ lam) (k : ℝ) :
   have hτ : HasDerivAt (fun k => Real.cos φ + lam * Real.cos k * Real.sin φ)
       (lam * -Real.sin k * Real.sin φ) k :=
     (((Real.hasDerivAt_cos k).const_mul lam).mul_const _).const_add _
-  have ha := (Real.hasDerivAt_arccos hb.1.ne' hb.2.ne).comp k hτ
+  have ha := HasDerivAt.comp (h := fun k => Real.cos φ + lam * Real.cos k * Real.sin φ)
+    (h₂ := Real.arccos) k (Real.hasDerivAt_arccos hb.1.ne' hb.2.ne) hτ
   have hsq : 0 < √(1 - (Real.cos φ + lam * Real.cos k * Real.sin φ) ^ 2) :=
     Real.sqrt_pos.2 (by nlinarith [hb.1, hb.2])
   refine ha.congr_deriv ?_
